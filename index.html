@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Europe by Rail — Trip Itinerary</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1E2A38;
+    --ink-soft:#26374A;
+    --paper:#F3EFE4;
+    --paper-dim:#E7E1D2;
+    --gold:#C8993C;
+    --red:#B23A2E;
+    --green:#4E7A5E;
+    --muted:#8B8272;
+    --muted-on-ink:#9FB0BF;
+    --radius:2px;
+    --maxw:920px;
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--ink);
+    color:var(--paper);
+    font-family:'IBM Plex Sans', sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  img,svg{display:block;max-width:100%;}
+  button{font-family:inherit;}
+
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 24px;}
+
+  /* ---------- HERO ---------- */
+  header.hero{
+    padding:64px 0 40px;
+    border-bottom:1px solid rgba(243,239,228,0.12);
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    color:var(--gold);
+    margin:0 0 18px;
+  }
+  h1.title{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:clamp(40px, 8vw, 76px);
+    line-height:0.98;
+    margin:0 0 18px;
+    letter-spacing:-0.01em;
+  }
+  h1.title em{
+    font-style:italic;
+    font-weight:500;
+    color:var(--gold);
+  }
+  .subtitle{
+    font-size:16px;
+    color:var(--muted-on-ink);
+    max-width:52ch;
+    line-height:1.55;
+    margin:0 0 30px;
+  }
+
+  /* route strip */
+  .route-strip{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    overflow-x:auto;
+    padding:18px 0 22px;
+    -ms-overflow-style:none;
+    scrollbar-width:none;
+  }
+  .route-strip::-webkit-scrollbar{display:none;}
+  .route-strip .stop{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:.08em;
+    color:var(--paper);
+    white-space:nowrap;
+    padding:6px 10px;
+    border:1px solid rgba(243,239,228,0.28);
+    border-radius:20px;
+    flex:0 0 auto;
+  }
+  .route-strip .stop.home{ border-color:var(--gold); color:var(--gold); }
+  .route-strip .dash{
+    color:rgba(243,239,228,0.35);
+    flex:0 0 auto;
+  }
+
+  /* stats + controls row */
+  .stats-row{
+    display:flex;
+    align-items:stretch;
+    gap:12px;
+    margin-top:8px;
+    flex-wrap:wrap;
+  }
+  .stats{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:1px;
+    background:rgba(243,239,228,0.14);
+    border:1px solid rgba(243,239,228,0.14);
+    flex:1 1 420px;
+  }
+  .stat{
+    background:var(--ink);
+    padding:18px 16px;
+  }
+  .stat .n{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:clamp(20px,4vw,28px);
+    color:var(--gold);
+    display:block;
+  }
+  .stat .l{
+    font-size:11px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--muted-on-ink);
+    margin-top:4px;
+    display:block;
+  }
+
+  .btn-add{
+    flex:0 0 auto;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    background:var(--gold);
+    color:var(--ink);
+    border:none;
+    padding:0 22px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+    font-weight:600;
+    letter-spacing:.04em;
+    text-transform:uppercase;
+    cursor:pointer;
+    border-radius:var(--radius);
+    transition:background .2s ease, transform .15s ease;
+  }
+  .btn-add:hover{ background:#DCAF52; }
+  .btn-add:active{ transform:scale(.98); }
+
+  /* ---------- TIMELINE ---------- */
+  main{padding:56px 0 40px; position:relative;}
+
+  .leg{
+    position:relative;
+    margin-bottom:56px;
+  }
+  .leg:last-child{margin-bottom:0;}
+
+  .leg-head{
+    display:flex;
+    align-items:baseline;
+    gap:16px;
+    margin-bottom:22px;
+    padding-left:56px;
+    position:relative;
+  }
+  .leg-num{
+    position:absolute;
+    left:0; top:-2px;
+    width:40px; height:40px;
+    border:1px solid var(--gold);
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+    color:var(--gold);
+    background:var(--ink);
+    z-index:2;
+  }
+  .leg-icon{ width:26px; height:26px; flex:0 0 auto; opacity:.9; }
+  .leg-icon svg{ width:100%; height:100%; stroke:var(--gold); }
+  .leg-title{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:26px;
+    margin:0;
+  }
+  .leg-dates{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--muted-on-ink);
+    margin-left:auto;
+    white-space:nowrap;
+  }
+
+  .rail{
+    position:relative;
+    padding-left:56px;
+  }
+  .rail::before{
+    content:"";
+    position:absolute;
+    left:19px; top:6px; bottom:6px;
+    width:0;
+    border-left:2px dashed rgba(200,153,60,0.35);
+  }
+  .rail.empty::before{ display:none; }
+  .empty-msg{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--muted-on-ink);
+    padding:14px 0;
+  }
+
+  .stub{
+    position:relative;
+    background:var(--paper);
+    color:var(--ink);
+    border-radius:var(--radius);
+    margin-bottom:14px;
+    padding:16px 18px;
+    display:grid;
+    grid-template-columns:100px 1fr auto auto;
+    align-items:center;
+    gap:14px;
+    opacity:0;
+    transform:translateY(10px);
+    transition:opacity .5s ease, transform .5s ease;
+  }
+  .stub.in-view{opacity:1; transform:translateY(0);}
+
+  .stub::before{ /* dot marking the rail */
+    content:"";
+    position:absolute;
+    left:-44px; top:50%;
+    transform:translateY(-50%);
+    width:10px; height:10px;
+    border-radius:50%;
+    background:var(--gold);
+    box-shadow:0 0 0 4px var(--ink);
+  }
+
+  .stub .notch{
+    position:absolute;
+    top:50%; transform:translateY(-50%);
+    width:16px; height:16px;
+    border-radius:50%;
+    background:var(--ink);
+  }
+  .stub .notch.l{ left:-8px; }
+  .stub .notch.r{ right:-8px; }
+
+  .stub .when{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    line-height:1.5;
+    color:var(--muted);
+    border-right:1px dashed rgba(30,42,56,0.25);
+    padding-right:14px;
+  }
+  .stub .when .d{ display:block; font-weight:600; color:var(--ink); font-size:13px;}
+  .stub .when .t{ display:block; margin-top:2px;}
+
+  .stub .what{ min-width:0; }
+  .stub .what .purpose{
+    font-family:'IBM Plex Sans', sans-serif;
+    font-weight:500;
+    font-size:16px;
+    margin:0 0 6px;
+  }
+  .stub .what .badge-row{ display:flex; gap:6px; flex-wrap:wrap; }
+  .stub .what .badge{
+    display:inline-flex;
+    align-items:center;
+    gap:4px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10px;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    color:var(--green);
+    background:rgba(78,122,94,0.12);
+    padding:3px 7px;
+    border-radius:20px;
+  }
+  .stub .what a.link-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:4px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10px;
+    letter-spacing:.05em;
+    text-transform:uppercase;
+    color:var(--ink);
+    background:rgba(200,153,60,0.22);
+    border:1px solid rgba(200,153,60,0.55);
+    padding:3px 8px;
+    border-radius:20px;
+    text-decoration:none;
+    transition:background .15s ease;
+  }
+  .stub .what a.link-badge:hover{ background:rgba(200,153,60,0.4); }
+
+  .stub .fare{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:17px;
+    font-weight:600;
+    color:var(--ink);
+    text-align:right;
+    white-space:nowrap;
+  }
+  .stub .fare .cur{ font-size:12px; color:var(--muted); margin-right:2px; }
+
+  .stub .actions{
+    display:flex;
+    gap:6px;
+  }
+  .icon-btn{
+    width:28px; height:28px;
+    border:1px solid rgba(30,42,56,0.2);
+    background:transparent;
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer;
+    color:var(--muted);
+    transition:background .15s ease, color .15s ease, border-color .15s ease;
+    padding:0;
+  }
+  .icon-btn:hover{ background:rgba(30,42,56,0.08); color:var(--ink); border-color:rgba(30,42,56,0.35); }
+  .icon-btn.danger:hover{ background:rgba(178,58,46,0.12); color:var(--red); border-color:rgba(178,58,46,0.4); }
+  .icon-btn svg{ width:14px; height:14px; }
+
+  /* ---------- TOTAL ---------- */
+  .total-block{
+    margin-top:20px;
+    padding-left:56px;
+  }
+  .total-card{
+    background:var(--red);
+    color:var(--paper);
+    padding:22px 24px;
+    border-radius:var(--radius);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:12px;
+  }
+  .total-card .label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+  }
+  .total-card .amount{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:34px;
+  }
+
+  /* ---------- FOOTER ---------- */
+  footer{
+    border-top:1px solid rgba(243,239,228,0.12);
+    padding:32px 0 48px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--muted-on-ink);
+    display:flex;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+
+  /* ---------- MODAL ---------- */
+  .modal-overlay{
+    position:fixed; inset:0;
+    background:rgba(10,15,20,0.6);
+    display:none;
+    align-items:flex-start;
+    justify-content:center;
+    padding:6vh 20px;
+    overflow-y:auto;
+    z-index:50;
+  }
+  .modal-overlay.open{ display:flex; }
+  .modal{
+    background:var(--paper);
+    color:var(--ink);
+    width:100%;
+    max-width:440px;
+    border-radius:var(--radius);
+    border-top:4px solid var(--gold);
+    padding:28px 26px 24px;
+  }
+  .modal h3{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:24px;
+    margin:0 0 20px;
+  }
+  .field{ margin-bottom:14px; }
+  .field label{
+    display:block;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin-bottom:6px;
+  }
+  .field input, .field select{
+    width:100%;
+    padding:9px 10px;
+    border:1px solid rgba(30,42,56,0.25);
+    background:#fff;
+    color:var(--ink);
+    font-family:'IBM Plex Sans', sans-serif;
+    font-size:14px;
+    border-radius:var(--radius);
+  }
+  .field input:focus, .field select:focus{ outline:2px solid var(--gold); outline-offset:1px; }
+  .field-row{ display:flex; gap:10px; }
+  .field-row .field{ flex:1; }
+  .modal-actions{
+    display:flex;
+    justify-content:flex-end;
+    gap:10px;
+    margin-top:22px;
+  }
+  .btn{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:.05em;
+    text-transform:uppercase;
+    padding:10px 18px;
+    border-radius:var(--radius);
+    border:1px solid transparent;
+    cursor:pointer;
+  }
+  .btn-ghost{ background:transparent; border-color:rgba(30,42,56,0.3); color:var(--ink); }
+  .btn-ghost:hover{ background:rgba(30,42,56,0.06); }
+  .btn-primary{ background:var(--ink); color:var(--paper); }
+  .btn-primary:hover{ background:var(--ink-soft); }
+  .btn-delete{ background:transparent; color:var(--red); border-color:rgba(178,58,46,0.4); margin-right:auto; }
+  .btn-delete:hover{ background:rgba(178,58,46,0.08); }
+
+  @media (max-width: 680px){
+    .stats{ grid-template-columns:repeat(2,1fr); }
+    .btn-add{ padding:14px 20px; }
+    .stub{
+      grid-template-columns:1fr auto;
+      gap:6px 10px;
+    }
+    .stub .when{
+      grid-column:1 / -1;
+      border-right:none;
+      border-bottom:1px dashed rgba(30,42,56,0.25);
+      padding-right:0;
+      padding-bottom:8px;
+      display:flex;
+      justify-content:space-between;
+    }
+    .stub .when .d, .stub .when .t{ display:inline; }
+    .stub .fare{ text-align:left; }
+    .leg-dates{ margin-left:0; }
+    .leg-head{ flex-wrap:wrap; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .stub{ transition:none; opacity:1; transform:none; }
+    html{ scroll-behavior:auto; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="hero">
+    <p class="eyebrow">Booking record ·</p>
+    <h1 class="title">Europe <em></em></h1>
+    <p class="subtitle"> 21 Aug – 4 Sep 2026.</p>
+
+    <div class="route-strip" aria-label="Route">
+      <span class="stop home">AMS</span><span class="dash">·</span>
+      <span class="stop">DEN HAAG</span><span class="dash">→</span>
+      <span class="stop">BRUGES</span><span class="dash">→</span>
+      <span class="stop">GENT</span><span class="dash">→</span>
+      <span class="stop">BRUSSELS</span><span class="dash">→</span>
+      <span class="stop">MILAN</span><span class="dash">→</span>
+      <span class="stop">VENICE</span><span class="dash">→</span>
+      <span class="stop">LJUBLJANA</span><span class="dash">→</span>
+      <span class="stop">PRAGUE</span><span class="dash">→</span>
+      <span class="stop home">AMS</span>
+    </div>
+
+    <div class="stats-row">
+      <div class="stats">
+        <div class="stat"><span class="n" id="statTotal">€0</span><span class="l">Booked so far</span></div>
+        <div class="stat"><span class="n" id="statItems">0</span><span class="l">Line items</span></div>
+        <div class="stat"><span class="n" id="statLegs">0</span><span class="l">Legs</span></div>
+        <div class="stat"><span class="n">5</span><span class="l">Countries</span></div>
+      </div>
+      <button class="btn-add" id="openAdd" type="button">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        Add booking
+      </button>
+    </div>
+  </header>
+
+  <main id="main"></main>
+
+  <footer>
+    <span></span>
+    <span id="footerCount">15 items · 21 Aug – 4 Sep 2026</span>
+  </footer>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <h3 id="modalTitle">Add booking</h3>
+    <form id="itemForm">
+      <div class="field">
+        <label for="fLeg">Leg</label>
+        <select id="fLeg"></select>
+      </div>
+      <div class="field" id="newLegField" style="display:none;">
+        <label for="fNewLeg">New leg name</label>
+        <input type="text" id="fNewLeg" placeholder="e.g. Austria">
+      </div>
+      <div class="field">
+        <label for="fPurpose">Purpose</label>
+        <input type="text" id="fPurpose" placeholder="e.g. Vienna Opera House tour" required>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="fDate">Date label</label>
+          <input type="text" id="fDate" placeholder="e.g. Tue 1 Sep">
+        </div>
+        <div class="field">
+          <label for="fTime">Time (optional)</label>
+          <input type="text" id="fTime" placeholder="e.g. 9:15 AM">
+        </div>
+      </div>
+      <div class="field">
+        <label for="fFare">Fare, EUR</label>
+        <input type="number" id="fFare" step="0.01" min="0" placeholder="0.00" required>
+      </div>
+      <div class="field">
+        <label for="fLink">Booking link (optional)</label>
+        <input type="url" id="fLink" placeholder="https://…">
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-delete" id="deleteBtn" style="display:none;">Delete</button>
+        <button type="button" class="btn btn-ghost" id="cancelBtn">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  // ---------- ICONS ----------
+  const ICONS = {
+    netherlands: `<path d="M6 40V20l8-10 8 10v20M22 40V16l8-8 8 8v24"/><path d="M6 40h32M12 26h4M28 22h4"/>`,
+    belgium: `<rect x="18" y="8" width="12" height="30" rx="1"/><path d="M18 8l6-6 6 6M22 16h4M22 22h4M22 28h4M8 38h32"/>`,
+    italy: `<path d="M6 34c6 4 30 4 36 0"/><path d="M10 34l3-9h22l3 9"/><path d="M24 25V9M24 9c4 0 6 3 6 6h-6"/>`,
+    slovenia: `<path d="M8 30l8-14 6 8 6-12 12 18z"/><path d="M6 38h36"/>`,
+    czech: `<path d="M8 40V22l6-6v-6l4 4 4-6 4 6 4-4v6l6 6v18z"/><path d="M8 40h32"/>`,
+    generic: `<path d="M10 30h28M14 30V16a4 4 0 014-4h12a4 4 0 014 4v14M14 30l-4 8M34 30l4 8M18 22h12"/><circle cx="17" cy="34" r="2"/><circle cx="31" cy="34" r="2"/>`
+  };
+
+
+  let legs = [
+    { id:'l1', title:'Netherlands', dates:'FRI 21 — SAT 22 AUG', icon:'netherlands', items:[
+      { id:'i1', date:'Fri 21 Aug', time:'', purpose:'Heineken Experience, Amsterdam', fare:30.00, link:'https://www.getyourguide.com/amsterdam-l36/amsterdam-heineken-experience-ticket-including-2-drinks-t205012' },
+      { id:'i2', date:'Sat 22 Aug', time:'', purpose:'Den Haag → Bruges', fare:35.00, link:'' },
+    ]},
+    { id:'l2', title:'Belgium', dates:'SAT 22 AUG', icon:'belgium', items:[
+      { id:'i3', date:'Sat 22 Aug', time:'', purpose:'Bruges canal tour', fare:20.00, link:'' },
+      { id:'i4', date:'Sat 22 Aug', time:'', purpose:'Bruges → Gent', fare:8.00, link:'' },
+      { id:'i5', date:'Sat 22 Aug', time:'', purpose:'Gent → Brussels', fare:8.00, link:'' },
+      { id:'i6', date:'Sat 22 Aug', time:'10:00 PM', purpose:'Brussels → Milan (overnight)', fare:80.00, link:'https://shop.global.flixbus.com/search?route=Brussels-Milan&rideDate=22.08.2026' },
+    ]},
+    { id:'l3', title:'Italy', dates:'MON 24 AUG', icon:'italy', items:[
+      { id:'i7', date:'Mon 24 Aug', time:'10:30 AM', purpose:'Milan → Venice', fare:8.00, link:'https://shop.global.flixbus.com/search?route=Milan-Venice&rideDate=24.08.2026' },
+      { id:'i8', date:'Mon 24 Aug', time:'', purpose:'Venice → Ljubljana', fare:22.00, link:'' },
+    ]},
+    { id:'l4', title:'Slovenia', dates:'WED 26 — FRI 28 AUG', icon:'slovenia', items:[
+      { id:'i9', date:'Wed 26 Aug', time:'', purpose:'Rental car, Ljubljana', fare:75.00, link:'' },
+      { id:'i10', date:'Fri 28 Aug', time:'10:50 PM', purpose:'Ljubljana → Prague (overnight)', fare:48.95, link:'https://shop.global.flixbus.com/search?route=Ljubljana-Prague&rideDate=28.08.2026' },
+    ]},
+    { id:'l5', title:'Czech Republic', dates:'FRI 28 — MON 31 AUG', icon:'czech', items:[
+      { id:'i11', date:'Prague stay', time:'', purpose:'Accommodation, Prague', fare:70.00, link:'' },
+      { id:'i12', date:'Mon 31 Aug', time:'9:15 AM', purpose:'Prague → Amsterdam', fare:135.00, link:'https://www.skyscanner.net/transport/flights/prg/ams/260831/' },
+    ]},
+    { id:'l6', title:'Netherlands — return', dates:'MON 31 AUG — FRI 4 SEP', icon:'netherlands', items:[
+      { id:'i13', date:'Mon 31 Aug', time:'', purpose:'Amsterdam canal tour', fare:20.00, link:'' },
+      { id:'i14', date:'Thu 3 Sep', time:'', purpose:'Amsterdam show', fare:30.00, link:'' },
+      { id:'i15', date:'Fri 4 Sep', time:'', purpose:'Draaimolen festival', fare:120.00, link:'https://www.draaimolen.nu/home' },
+    ]},
+  ];
+
+  let uidCounter = 100;
+  const uid = () => 'x' + (uidCounter++);
+
+  // ---------- RENDER ----------
+  const mainEl = document.getElementById('main');
+
+  function euro(n){
+    return n.toLocaleString('en-IE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function render(){
+    mainEl.innerHTML = '';
+    let total = 0, itemCount = 0;
+
+    legs.forEach((leg, legIndex) => {
+      const section = document.createElement('section');
+      section.className = 'leg';
+      section.id = leg.id;
+
+      const head = document.createElement('div');
+      head.className = 'leg-head';
+      head.innerHTML = `
+        <span class="leg-num">${String(legIndex+1).padStart(2,'0')}</span>
+        <span class="leg-icon"><svg viewBox="0 0 48 48" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[leg.icon] || ICONS.generic}</svg></span>
+        <h2 class="leg-title">${escapeHtml(leg.title)}</h2>
+        <span class="leg-dates">${escapeHtml(leg.dates)}</span>
+      `;
+      section.appendChild(head);
+
+      const rail = document.createElement('div');
+      rail.className = 'rail' + (leg.items.length === 0 ? ' empty' : '');
+
+      if (leg.items.length === 0) {
+        rail.innerHTML = `<p class="empty-msg">No bookings in this leg yet.</p>`;
+      }
+
+      leg.items.forEach(item => {
+        total += Number(item.fare) || 0;
+        itemCount++;
+        const stub = document.createElement('article');
+        stub.className = 'stub';
+        stub.dataset.legId = leg.id;
+        stub.dataset.itemId = item.id;
+
+        const linkBadge = item.link
+          ? `<a class="link-badge" href="${escapeAttr(item.link)}" target="_blank" rel="noopener noreferrer">↗ View booking</a>`
+          : '';
+
+        stub.innerHTML = `
+          <span class="notch l"></span><span class="notch r"></span>
+          <div class="when"><span class="d">${escapeHtml(item.date || '—')}</span>${item.time ? `<span class="t">${escapeHtml(item.time)}</span>` : ''}</div>
+          <div class="what">
+            <p class="purpose">${escapeHtml(item.purpose)}</p>
+            <div class="badge-row">${linkBadge}</div>
+          </div>
+          <div class="fare"><span class="cur">€</span>${euro(Number(item.fare)||0)}</div>
+          <div class="actions">
+            <button class="icon-btn edit-btn" type="button" title="Edit">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 013 3L7 19l-4 1 1-4Z"/></svg>
+            </button>
+          </div>
+        `;
+        stub.querySelector('.edit-btn').addEventListener('click', () => openModal({ mode:'edit', legId:leg.id, itemId:item.id }));
+        rail.appendChild(stub);
+      });
+
+      section.appendChild(rail);
+
+      if (legIndex === legs.length - 1) {
+        const totalBlock = document.createElement('div');
+        totalBlock.className = 'total-block';
+        totalBlock.innerHTML = `
+          <div class="total-card">
+            <span class="label">Total booked</span>
+            <span class="amount" id="totalAmount">€${euro(total)}</span>
+          </div>`;
+        section.appendChild(totalBlock);
+      }
+
+      mainEl.appendChild(section);
+    });
+
+    document.getElementById('statTotal').textContent = '€' + euro(total);
+    document.getElementById('statItems').textContent = itemCount;
+    document.getElementById('statLegs').textContent = legs.length;
+    document.getElementById('footerCount').textContent = `${itemCount} items · 21 Aug – 4 Sep 2026`;
+
+    revealStubs();
+  }
+
+  function escapeHtml(str){
+    return String(str).replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+  }
+  function escapeAttr(str){ return escapeHtml(str); }
+
+  let observer = null;
+  function revealStubs(){
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const stubs = document.querySelectorAll('.stub');
+    if (reduced || !('IntersectionObserver' in window)) {
+      stubs.forEach(el => el.classList.add('in-view'));
+      return;
+    }
+    if (observer) observer.disconnect();
+    observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('in-view');
+          observer.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+    stubs.forEach(el => observer.observe(el));
+  }
+
+  // ---------- MODAL ----------
+  const overlay = document.getElementById('modalOverlay');
+  const form = document.getElementById('itemForm');
+  const fLeg = document.getElementById('fLeg');
+  const fNewLegField = document.getElementById('newLegField');
+  const fNewLeg = document.getElementById('fNewLeg');
+  const fPurpose = document.getElementById('fPurpose');
+  const fDate = document.getElementById('fDate');
+  const fTime = document.getElementById('fTime');
+  const fFare = document.getElementById('fFare');
+  const fLink = document.getElementById('fLink');
+  const deleteBtn = document.getElementById('deleteBtn');
+  const modalTitle = document.getElementById('modalTitle');
+
+  let currentEdit = null; 
+
+  function refreshLegOptions(selectedLegId){
+    fLeg.innerHTML = '';
+    legs.forEach(leg => {
+      const opt = document.createElement('option');
+      opt.value = leg.id;
+      opt.textContent = leg.title;
+      fLeg.appendChild(opt);
+    });
+    const newOpt = document.createElement('option');
+    newOpt.value = '__new__';
+    newOpt.textContent = '+ New leg…';
+    fLeg.appendChild(newOpt);
+    fLeg.value = selectedLegId || (legs[0] && legs[0].id) || '__new__';
+    fNewLegField.style.display = fLeg.value === '__new__' ? 'block' : 'none';
+  }
+
+  fLeg.addEventListener('change', () => {
+    fNewLegField.style.display = fLeg.value === '__new__' ? 'block' : 'none';
+  });
+
+  function openModal({ mode, legId, itemId }){
+    refreshLegOptions(legId);
+    if (mode === 'edit') {
+      const leg = legs.find(l => l.id === legId);
+      const item = leg.items.find(i => i.id === itemId);
+      currentEdit = { legId, itemId };
+      modalTitle.textContent = 'Edit booking';
+      deleteBtn.style.display = 'inline-block';
+      fPurpose.value = item.purpose;
+      fDate.value = item.date;
+      fTime.value = item.time || '';
+      fFare.value = item.fare;
+      fLink.value = item.link || '';
+    } else {
+      currentEdit = null;
+      modalTitle.textContent = 'Add booking';
+      deleteBtn.style.display = 'none';
+      fPurpose.value = '';
+      fDate.value = '';
+      fTime.value = '';
+      fFare.value = '';
+      fLink.value = '';
+    }
+    overlay.classList.add('open');
+    setTimeout(() => fPurpose.focus(), 50);
+  }
+
+  function closeModal(){
+    overlay.classList.remove('open');
+    currentEdit = null;
+  }
+
+  document.getElementById('openAdd').addEventListener('click', () => openModal({ mode:'add' }));
+  document.getElementById('cancelBtn').addEventListener('click', closeModal);
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) closeModal(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && overlay.classList.contains('open')) closeModal(); });
+
+  deleteBtn.addEventListener('click', () => {
+    if (!currentEdit) return;
+    const leg = legs.find(l => l.id === currentEdit.legId);
+    leg.items = leg.items.filter(i => i.id !== currentEdit.itemId);
+    closeModal();
+    render();
+  });
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+
+    let legId = fLeg.value;
+    if (legId === '__new__') {
+      const name = fNewLeg.value.trim();
+      if (!name) { fNewLeg.focus(); return; }
+      const newLeg = { id: uid(), title: name, dates: '', icon: 'generic', items: [] };
+      legs.push(newLeg);
+      legId = newLeg.id;
+    }
+    const leg = legs.find(l => l.id === legId);
+
+    const payload = {
+      purpose: fPurpose.value.trim() || 'Untitled booking',
+      date: fDate.value.trim(),
+      time: fTime.value.trim(),
+      fare: parseFloat(fFare.value) || 0,
+      link: fLink.value.trim(),
+    };
+
+    if (currentEdit) {
+      const oldLeg = legs.find(l => l.id === currentEdit.legId);
+      const idx = oldLeg.items.findIndex(i => i.id === currentEdit.itemId);
+      const item = oldLeg.items[idx];
+      Object.assign(item, payload);
+      if (oldLeg.id !== legId) {
+        oldLeg.items.splice(idx, 1);
+        leg.items.push(item);
+      }
+    } else {
+      leg.items.push({ id: uid(), ...payload });
+    }
+
+    closeModal();
+    render();
+  });
+
+  // ---------- INIT ----------
+  render();
+</script>
+
+</body>
+</html>
